@@ -1,0 +1,208 @@
+#Caesar Cipher
+import string
+LETTERS = string.ascii_uppercase
+
+PT = "HELLOWORLD"
+key = 3
+CT = ""
+for i in PT:
+
+p = LETTERS.rfind(i)
+CT += LETTERS[(p+key)%26]
+print("Plain text:",PT,"\nCipher text:",CT)
+
+#Monoalphabetic Cipher
+import string
+import random
+LETTERS = string.ascii_uppercase
+PT = "HELLOWORLD"
+CT = ""
+i = 0
+while i < len(PT):
+n = random.randint(0,25)
+if (LETTERS.rfind(PT[i]) != n):
+CT += LETTERS[n]
+i += 1
+
+print("Plain text:",PT,"\nCipher text:",CT)
+
+
+#Vernam Cipher
+import random
+import string
+LETTERS = string.ascii_uppercase
+PT = "HELLOWORLD"
+OTP = ""
+CT = ""
+for _ in range(len(PT)):
+OTP += random.choice(LETTERS)
+print("OTP:",OTP)
+for i in range(len(PT)):
+m1 = LETTERS.rfind(PT[i])
+m2 = LETTERS.rfind(OTP[i])
+s = m1 + m2
+#print(m1, m2, s)
+if s>= 26:
+CT += LETTERS[s-26]
+else:
+CT += LETTERS[s]
+print("Plain text:", PT, "\nCipher text:", CT)
+
+
+Playfair Cypher
+def generate_key_square(key):
+key = key.upper().replace("J", "I") # Replace 'J' with 'I' as per Playfair rules
+key_square = []
+alphabet = "ABCDEFGHIKLMNOPQRSTUVWXYZ"
+used = set()
+
+for char in key + alphabet:
+if char not in used:
+key_square.append(char)
+used.add(char)
+if len(key_square) == 25:
+break
+
+return [key_square[i:i+5] for i in range(0, 25, 5)]
+
+def preprocess_message(message):
+message = message.upper().replace("J", "I").replace(" ", "")
+processed = ""
+i = 0
+
+while i < len(message):
+processed += message[i]
+if i + 1 < len(message) and message[i] == message[i + 1]:
+
+processed += "X" # Insert 'X' between repeated letters
+elif i + 1 < len(message):
+processed += message[i + 1]
+i += 1
+i += 1
+
+if len(processed) % 2 != 0:
+processed += "X" # Add 'X' if message length is odd
+
+return processed
+
+def find_position(key_square, char):
+for row in range(5):
+for col in range(5):
+if key_square[row][col] == char:
+return row, col
+
+return None
+
+def playfair_cipher(message, key, encrypt=True):
+key_square = generate_key_square(key)
+message = preprocess_message(message)
+result = ""
+
+for i in range(0, len(message), 2):
+a, b = message[i], message[i + 1]
+row1, col1 = find_position(key_square, a)
+row2, col2 = find_position(key_square, b)
+
+if row1 == row2: # Same row
+if encrypt:
+result += key_square[row1][(col1 + 1) % 5] + key_square[row2][(col2 + 1) % 5]
+
+else:
+result += key_square[row1][(col1 - 1) % 5] + key_square[row2][(col2 - 1) % 5]
+elif col1 == col2: # Same column
+if encrypt:
+result += key_square[(row1 + 1) % 5][col1] + key_square[(row2 + 1) % 5][col2]
+else:
+result += key_square[(row1 - 1) % 5][col1] + key_square[(row2 - 1) % 5][col2]
+else: # Rectangle swap
+result += key_square[row1][col2] + key_square[row2][col1]
+
+return result
+
+# Example usage
+key = "SECRETKEY"
+message = "HELLO WORLD"
+
+encrypted = playfair_cipher(message, key, encrypt=True)
+decrypted = playfair_cipher(encrypted, key, encrypt=False)
+
+print("Encrypted:", encrypted)
+print("Decrypted:", decrypted)
+
+
+
+#DES Algorithm
+Install package: pip install pycryptodome
+
+from Crypto.Cipher import DES
+from Crypto.Util.Padding import pad, unpad
+key = b'hello123'
+txt= b'asd'
+des = DES.new(key, DES.MODE_ECB)
+padded_txt = pad(txt, DES.block_size)
+print(f"Padded text:{padded_txt}")
+encrypted_txt = des.encrypt(padded_txt)
+print(f"Encrypted text:{encrypted_txt}")
+decrypted_padded_txt = des.decrypt(encrypted_txt) decrypted_txt = unpad(decrypted_padded_txt,
+DES.block_size)
+print(f"Decrypted text:{decrypted_txt}")
+
+
+#AES Algorithm
+from Crypto.Cipher import AES
+
+key = b'Sixteen byte key'
+data = b'hello from nether'
+
+e_cipher = AES.new(key, AES.MODE_EAX)
+e_data = e_cipher.encrypt(data)
+
+d_cipher = AES.new(key, AES.MODE_EAX, e_cipher.nonce)
+d_data = d_cipher.decrypt(e_data)
+
+print(f"Encrypted data:{e_data}")
+print(f"Decrypted data:{d_data}")
+
+
+
+#RSA
+First install: pip install rsa
+
+import rsa
+(bob_pub, bob_priv) = rsa.newkeys(512)
+message = "hello world"
+print('Original message: ', message)
+message = message.encode('utf8')
+print('utf8 encoded message: ', message)
+
+encrypted = rsa.encrypt(message, bob_pub)
+print('encrypted message: ', encrypted)
+
+decrypted = rsa.decrypt(encrypted, bob_priv)
+print('decrypted message: ', decrypted)
+
+
+#Diffie-Hellman
+n = int(input("Enter prime no. 1:"))
+g = int(input("Enter prime no. 2:"))
+x = int(input("Enter A's key:"))
+y = int(input("Enter B's key:"))
+A = g ** x % n
+B = g ** y % n
+K1 = B ** x % n
+K2 = A ** y % n
+print(f"A:{A}\nB:{B}\nK1:{K1}\nK2:{K2}")
+if K1 == K2:
+print("Keys transmitted successfully!") else:
+print("Keys don't match")
+
+
+#Message Digest
+import hashlib
+hash_obj = hashlib.md5(b'Hello, Python!')
+print(hash_obj.hexdigest())
+hash_obj = hashlib.md5(b'Hello, Python!')
+print(hash_obj.digest())
+mystring = input("Enter string to hash:")
+hash_obj = hashlib.md5(mystring.encode())
+print(hash_obj.hexdigest())
